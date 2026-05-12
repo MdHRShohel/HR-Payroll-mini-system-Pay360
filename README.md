@@ -1,8 +1,8 @@
 # Pay360
 
-Pay360 is a simple HR and payroll system. It helps you manage employees, attendance, leave, payroll, and payslips in one place.
+Pay360 is an HR and payroll system for managing employees, attendance, leave, payroll, and payslips in one place.
 
-## What is inside?
+## Stack
 
 - Frontend: Next.js app for the dashboard and pages
 - Backend: Go API for data and business logic
@@ -10,7 +10,7 @@ Pay360 is a simple HR and payroll system. It helps you manage employees, attenda
 - Cache: Redis for faster responses where needed
 - Containers: Docker and Docker Compose for easy setup
 
-## What you can do
+## Features
 
 - Add, edit, and remove employees
 - Track attendance by month
@@ -19,9 +19,20 @@ Pay360 is a simple HR and payroll system. It helps you manage employees, attenda
 - Create and download payslips
 - Log in with JWT authentication
 
-## Easiest way to run it
+## What to submit
 
-If you want the fastest setup, use Docker Compose.
+Submit the full project source, including:
+
+- `backend/`
+- `frontend/`
+- `docker-compose.yml`
+- `.env.example`
+- migrations and seed data
+- tests for payroll calculation
+
+Do not submit real secrets or local environment files.
+
+## Run with Docker
 
 ```bash
 docker-compose up -d
@@ -33,13 +44,13 @@ After that, open these links:
 - Backend health check: http://localhost:8080/health
 - Backend API: http://localhost:8080/api/v1
 
-If you want to stop everything:
+To stop everything:
 
 ```bash
 docker-compose down
 ```
 
-## Run it locally without Docker
+## Run locally without Docker
 
 You can also run the frontend and backend separately.
 
@@ -61,7 +72,7 @@ npm install
 npm run dev
 ```
 
-The frontend runs on port 3000.
+The frontend runs on port 3000 and reads the API URL from `NEXT_PUBLIC_API_URL`.
 
 ## Project layout
 
@@ -73,16 +84,19 @@ pay360/
 └── README.md
 ```
 
-## Useful API routes
+## Useful routes
 
 - `GET /health` - check if the backend is running
+- `GET /ready` - check database readiness
 - `POST /api/v1/auth/login` - log in
+- `POST /api/v1/auth/register` - create an admin user
 - `GET /api/v1/employees` - list employees
+- `POST /api/v1/employees` - create an employee
+- `GET /api/v1/payroll/:id` - view a payroll record
 - `POST /api/v1/payroll/generate` - generate payroll
 - `GET /api/v1/payslips` - view payslips
 
-## Need to know first
+## Environment variables
 
-This project expects a database and environment variables to be available. If you use Docker Compose, those are already wired up for you.
+Copy `.env.example` to `.env` for local development.
 
-If you run things manually, make sure the backend can reach PostgreSQL and Redis.
