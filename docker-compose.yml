@@ -1,0 +1,85 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: pay360-postgres
+    environment:
+      POSTGRES_USER: payroll_user
+      POSTGRES_PASSWORD: payroll_password
+      POSTGRES_DB: pay360_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payroll_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pay360-network
+
+  # Redis Cache (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: pay360-redis
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pay360-network
+
+  # Go Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pay360-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: payroll_user
+      DB_PASSWORD: payroll_password
+      DB_NAME: pay360_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SERVER_PORT: 8080
+      ENV: development
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pay360-network
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pay360-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8080/api/v1
+    depends_on:
+      - backend
+    networks:
+      - pay360-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  pay360-network:
+    driver: bridge
