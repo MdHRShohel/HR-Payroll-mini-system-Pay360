@@ -8,3 +8,4 @@ backend/.env
 task details.txt
 *.log
 dist/
+*.tsbuildinfo
